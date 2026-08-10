@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد الدعم الذكي</title>
+    <style>
+        body {
+            background-color: #1e1e2e;
+            color: #cdd6f4;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .chat-card {
+            background-color: #181825;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #313244;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+        }
+        h2 {
+            color: #89b4fa;
+            margin-top: 0;
+            text-align: center;
+            border-bottom: 1px solid #313244;
+            padding-bottom: 15px;
+            font-size: 20px;
+        }
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .message {
+            padding: 12px 16px;
+            border-radius: 10px;
+            line-height: 1.5;
+            max-width: 85%;
+            word-wrap: break-word;
+        }
+        .user-message {
+            background-color: #313244;
+            color: #89b4fa;
+            align-self: flex-start;
+            border-bottom-right-radius: 2px;
+        }
+        .bot-message {
+            background-color: #25263a;
+            color: #cdd6f4;
+            align-self: flex-end;
+            border-bottom-left-radius: 2px;
+            border: 1px solid #45475a;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #45475a;
+            background-color: #313244;
+            color: #cdd6f4;
+            font-size: 15px;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-color: #89b4fa;
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background-color: #89b4fa;
+            color: #11111b;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background-color: #b4befe;
+        }
+        button:disabled {
+            background-color: #585b70;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-card">
+    <h2>🤖 اسأل المساعد الذكي</h2>
+    <div id="chatHistory" class="chat-history"></div>
+    <div class="input-group">
+        <input type="text" id="userQuery" placeholder="اكتب سؤالك هنا..." onkeypress="handleKeyPress(event)">
+        <button id="sendBtn" onclick="sendQuery()">إرسال</button>
+    </div>
+</div>
+
+<script>
+    function handleKeyPress(e) {
+        if (e.key === 'Enter') sendQuery();
+    }
+
+    async function sendQuery() {
+        const queryInput = document.getElementById('userQuery');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatHistory = document.getElementById('chatHistory');
+        const query = queryInput.value.trim();
+
+        if (!query) return;
+
+        // إضافة سؤال المستخدم
+        const userMsgDiv = document.createElement('div');
+        userMsgDiv.className = 'message user-message';
+        userMsgDiv.innerText = query;
+        chatHistory.appendChild(userMsgDiv);
+
+        // تفريغ المدخل وتعطيل الزر
+        queryInput.value = '';
+        sendBtn.disabled = true;
+
+        // إضافة رسالة الانتظار
+        const loadingDiv = document.createElement('div');
+        loadingDiv.className = 'message bot-message';
+        loadingDiv.innerText = '⏳ جاري التفكير والرد...';
+        chatHistory.appendChild(loadingDiv);
+        chatHistory.scrollTop = chatHistory.scrollHeight;
+
+        // رابط الـ Webhook الخاص بك
+        const webhookUrl = `https://hook.eu1.make.com/nn2ggm95pnkfd5638nhhmjkt4e884rgx?text=${encodeURIComponent(query)}`;
+
+        try {
+            const res = await fetch(webhookUrl);
+            const data = await res.text();
+            loadingDiv.innerHTML = data;
+        } catch (error) {
+            loadingDiv.innerText = 'حدث خطأ أثناء الاتصال بالخادم.';
+        } finally {
+            sendBtn.disabled = false;
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+    }
+</script>
+
+</body>
+</html>
